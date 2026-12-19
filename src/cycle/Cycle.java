@@ -26,6 +26,8 @@ public final class Cycle {
     private static final Direction[] COMPASS={Direction.EAST,Direction.SOUTH,Direction.WEST,Direction.NORTH};
     private final Random rng=new Random();
     private final Set<BlockPos> front=new LinkedHashSet<>();
+    // Do not retain player or connection objects after a disconnect.
+    private Set<UUID> viewers=new HashSet<>();
     private int phase=-1, cursor;
     private Direction wind=Direction.EAST;
     private boolean storm, damage;
@@ -71,7 +73,7 @@ public final class Cycle {
         PlayerTeam team=board.getPlayerTeam(TEAM);
         if(phase<0) {
             if(team!=null && team.getDisplayName().getString().equals("Cycle weather")) board.removePlayerTeam(team);
-            front.clear(); storm=false; return;
+            front.clear(); viewers.clear(); storm=false; return;
         }
         if(team==null) {
             team=board.addPlayerTeam(TEAM);
@@ -85,23 +87,25 @@ public final class Cycle {
         storm=season==1 && ((on("thunderstorms") && w.isThundering())||tag.getBooleanOr("blizzard",false));
         if(season!=3 || !fireAllowed(w)) front.clear();
         else spread(w);
-        var players=w.players();
-        if(players.isEmpty()) return;
+        // Spectators must not consume the shared sampling budget or generate weather.
+        var players=w.players().stream().filter(p->!p.isSpectator()).toList();
+        if(players.isEmpty()) { viewers.clear(); return; }
+        Set<UUID> online=new HashSet<>();
         for(ServerPlayer p:players) {
-            if(p.isSpectator()) continue;
-            if(w.getGameTime()%200==0 && tag.getBooleanOr("hud",true))
+            online.add(p.getUUID());
+            if((!viewers.contains(p.getUUID()) || w.getGameTime()%200==0) && tag.getBooleanOr("hud",true))
                 p.displayClientMessage(Component.literal(Rules.NAMES[season]+"  |  wind "+wind.getName()+(storm?"  |  BLIZZARD":"")),true);
             if(season==1) {
                 if(num("cold")>0 && exposed(p) && !p.isCreative() && w.getGameTime()%40==0)
                     p.hurtServer(w,w.damageSources().freeze(),num("cold"));
-                if(on("particles")) w.sendParticles(ParticleTypes.SNOWFLAKE,p.getX(),p.getY()+5,p.getZ(),storm?120:18,6,3,6,storm?0.12:0.01);
+                if(on("particles")) w.sendParticles(p,ParticleTypes.SNOWFLAKE,false,false,p.getX(),p.getY()+5,p.getZ(),storm?120:18,6,3,6,storm?0.12:0.01);
             }
         }
+        viewers=online;
         int radius=num("radius");
         int count=Math.min(192,num("samples")*players.size());
         for(int i=0;i<count;i++) {
             ServerPlayer p=players.get(Math.floorMod(cursor++,players.size()));
-            if(p.isSpectator()) continue;
             BlockPos center=p.blockPosition().offset(rng.nextInt(2*radius+1)-radius,0,rng.nextInt(2*radius+1)-radius);
             if(!loaded(w,center,8)) continue;
             BlockPos top=surface(w,center);

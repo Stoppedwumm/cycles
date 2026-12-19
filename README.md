@@ -1,13 +1,24 @@
-# Cycle 1.1.0
+# Cycle 1.2.0
 
-A Minecraft Java 1.21.11 Overworld seasons mod based on the rules in [Off The Scale's Short](https://www.youtube.com/shorts/375YfC_kcas). The simulation uses vanilla blocks and particles. Install the matching JAR in the mods directory on your computer and on the server for multiplayer. Choose Fabric Loader 0.18.4 or NeoForge 21.11.48 and Java 21. No Fabric API required.
+A Minecraft Java 1.21.11 Overworld seasons mod based on the rules in [Off The Scale's Short](https://www.youtube.com/shorts/375YfC_kcas). The simulation uses vanilla blocks and particles. Use Java 21 with Fabric Loader 0.18.4 or NeoForge 21.11.48. No Fabric API required.
 
 ## Downloads
 
-* [Fabric 1.21.11](https://github.com/Stoppedwumm/cycles/raw/refs/heads/main/dist/Cycle-1.1.0-mc1.21.11-fabric.jar)
-* [NeoForge 21.11.48](https://github.com/Stoppedwumm/cycles/raw/refs/heads/main/dist/Cycle-1.1.0-mc1.21.11-neoforge.jar)
+| Loader | Dedicated server | Singleplayer or optional multiplayer visuals |
+| --- | --- | --- |
+| Fabric | [Server JAR](https://github.com/Stoppedwumm/cycles/raw/refs/heads/main/dist/Cycle-1.2.0-mc1.21.11-fabric-server.jar) | [Universal JAR](https://github.com/Stoppedwumm/cycles/raw/refs/heads/main/dist/Cycle-1.2.0-mc1.21.11-fabric.jar) |
+| NeoForge | [Server JAR](https://github.com/Stoppedwumm/cycles/raw/refs/heads/main/dist/Cycle-1.2.0-mc1.21.11-neoforge-server.jar) | [Universal JAR](https://github.com/Stoppedwumm/cycles/raw/refs/heads/main/dist/Cycle-1.2.0-mc1.21.11-neoforge.jar) |
 
-Replace older Cycle versions. Use only one JAR. **Back up your world first.** Flooding, roof collapse and fire can permanently change terrain. The simulation starts disabled.
+## Dedicated servers
+
+1. Stop the server and back up the world. Flooding, roof collapse and fire can permanently change terrain.
+2. Put **one** matching server JAR in the server's `mods/` directory. Remove older Cycle JARs. The universal build also runs on servers. Never install both together. The server itself must run Fabric or NeoForge.
+3. Restart the server. In the server console run `season enable`, then `season status`. In chat use `/season enable` as an operator. New worlds start disabled.
+4. Players can use `/season` to see the shared state. Try `season set winter` from the console, then `season set auto` to resume the calendar.
+
+Cycle uses vanilla blocks, particles, commands and scoreboard updates. There is no required client handshake or custom network channel. Players can leave Cycle off their clients if the rest of the server supports them. Optional universal client builds add seasonal grass and leaf tints. Other mods may impose their own join requirements.
+
+The Overworld calendar and configuration are shared and saved per world. Players see current conditions when joining the Overworld with the HUD enabled. Snow particles go to each player individually. Spectators do not drive terrain changes. Keep the `cycle_weather` team free for tint synchronization.
 
 ## Quick start
 
@@ -75,4 +86,4 @@ The Short is a rendered animation. This implementation approximates its physics 
 
 Build from source with Python 3.10+, curl, Java 21 and internet access. Run `python3 build.py` from the extracted directory. The script downloads checksum-pinned game files and build tools into .build, compiles with ECJ, checks rules and verifies method targets and bytecode references. Output is in dist. Game assets, binaries and mappings are not redistributed. The source uses Mojang names. Fabric is remapped through official obfuscated names to intermediary. Keep the Fabric tick selector order in build.py aligned with ServerHooks.java.
 
-Both builds were checked at dedicated server startup through the EULA prompt only. Live gameplay, client rendering, multiplayer synchronization and compatibility with other mods remain untested.
+The build checks both dedicated JARs against the Minecraft server classes and tests the dedicated command dispatcher with guest and operator permissions. Loader startup checks stop at the EULA prompt. Live client joins, multiplayer synchronization, gameplay and compatibility with other mods remain untested.

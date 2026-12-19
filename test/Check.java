@@ -59,7 +59,7 @@ public class Check {
                 }
             }
         }
-        if(hooks!=13)throw new Error("Hook count "+hooks);
+        if(hooks!=(args.length>2 ? 10 : 13))throw new Error("Hook count "+hooks);
         System.out.println("Verified "+hooks+" injection targets and "+refs+" game references");
     }
 }
