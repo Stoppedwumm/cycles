@@ -28,7 +28,7 @@ public final class SeasonCommand {
     }
     record Range(int min,int max,int normal) {}
     static final Map<String,Range> numbers=new LinkedHashMap<>();
-    static final List<String> flags=List.of("enabled","hud","damage","colors","particles","litter","drifts",
+    static final List<String> flags=List.of("enabled","hud","damage","colors","resourcepack","particles","litter","drifts",
         "growthlock","snow","avalanche","roofs","shedding","freezing","thinice","thunderstorms",
         "blizzard","thaw","flooding","evaporation","wildfires","regrowth");
     static final List<String> directions=List.of("east","south","west","north","auto");
@@ -83,7 +83,7 @@ public final class SeasonCommand {
         var root=SeasonCommand.<S>lit("season").executes(c->status(world.apply(c.getSource())));
         root.then(SeasonCommand.<S>lit("status").executes(c->status(world.apply(c.getSource()))));
         root.then(SeasonCommand.<S>lit("help").executes(c->tell(world.apply(c.getSource()),
-            "Everyone can use /season status. Operators can use enable, disable, set, days, wind, blizzard, config and reset confirm. Use Tab for choices.")));
+            "Everyone can use /season status. Operators can use enable, disable, set, days, wind, blizzard, resourcepack, config and reset confirm. Use Tab for choices.")));
         for(String action:List.of("enable","disable"))
             root.then(SeasonCommand.<S>lit(action).requires(admin).executes(c->change(world.apply(c.getSource()),
                 "enabled",t->t.putBoolean("enabled",action.equals("enable")))));
@@ -133,7 +133,7 @@ public final class SeasonCommand {
                 .executes(c->change(world.apply(c.getSource()),key,t->t.putInt(key,IntegerArgumentType.getInteger(c,"value")))));
             node.then(SeasonCommand.<S>lit("reset").executes(c->change(world.apply(c.getSource()),key,t->t.remove(key))));
             config.then(node);
-            if(key.equals("days")||key.equals("hud")||key.equals("damage")) root.then(node);
+            if(key.equals("resourcepack")||key.equals("days")||key.equals("hud")||key.equals("damage")) root.then(node);
         }
         root.then(config);
         root.then(SeasonCommand.<S>lit("reset").requires(admin).then(SeasonCommand.<S>lit("confirm").executes(c->{

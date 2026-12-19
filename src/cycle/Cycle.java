@@ -24,6 +24,7 @@ public final class Cycle {
     static final Identifier CONFIG=Identifier.fromNamespaceAndPath("cycle","settings");
     private static final Map<ServerLevel,Cycle> worlds=new WeakHashMap<>();
     private static final Direction[] COMPASS={Direction.EAST,Direction.SOUTH,Direction.WEST,Direction.NORTH};
+    private final SeasonPacks packs=new SeasonPacks();
     private final Random rng=new Random();
     private final Set<BlockPos> front=new LinkedHashSet<>();
     // Do not retain player or connection objects after a disconnect.
@@ -69,6 +70,7 @@ public final class Cycle {
         options=tag;
         phase=tag.getBooleanOr("enabled",false)?Rules.phase(w.getDayTime(),
             tag.getIntOr("days",7),tag.getStringOr("season","auto")):-1;
+        packs.sync(w.getServer(),on("resourcepack") && on("colors") ? phase : -1);
         var board=w.getServer().getScoreboard();
         PlayerTeam team=board.getPlayerTeam(TEAM);
         if(phase<0) {

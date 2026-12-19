@@ -33,6 +33,7 @@ def compile_java(out,*sources):
 compile_java('tests',root/'src',root/'test')
 run('java','-ea','-cp','tests','RulesTest')
 run('java','-ea','-cp',os.pathsep.join(['tests','cn.jar',*libs]),'cycle.CommandTest')
+run('java','-ea','-cp',os.pathsep.join(['tests','cn.jar',*libs]),'cycle.PackTest')
 selectors={'randomTick':26199,'growCrop':7720,'growWaterPlant':7719,
            'causeFoodExhaustion':7322,'causeFallDamage':5747,'tickPrecipitation':52370,
            'getAverageGrassColor':4962,'getAverageFoliageColor':4966}
@@ -57,7 +58,7 @@ for loader in ['neoforge','fabric']:
     if fabric:
         remap('classes','obf.jar','cn.tiny','named','official','cn.jar')
         remap('obf.jar','fabric.jar','inter.tiny','official','intermediary','client.jar')
-    out=dist/('Cycle-1.2.0-mc1.21.11-'+loader+'.jar')
+    out=dist/('Cycle-1.3.0-mc1.21.11-'+loader+'.jar')
     with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as jar:
         jar.write(root/'LICENSE','LICENSE')
         jar.writestr('cycle.mixins.json',json.dumps(mixins,indent=2))
@@ -65,7 +66,7 @@ for loader in ['neoforge','fabric']:
             with zipfile.ZipFile('fabric.jar') as z:
                 for f in z.namelist():
                     if f.endswith('.class'):jar.writestr(f,z.read(f))
-            jar.writestr('fabric.mod.json',json.dumps(dict(schemaVersion=1,id='cycle',version='1.2.0',
+            jar.writestr('fabric.mod.json',json.dumps(dict(schemaVersion=1,id='cycle',version='1.3.0',
                 name='Cycle',environment='*',mixins=['cycle.mixins.json'],
                 depends=dict(fabricloader='>=0.18.0',minecraft='1.21.11',java='>=21')),indent=2))
         else:

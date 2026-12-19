@@ -1,4 +1,4 @@
-# Cycle 1.2.0
+# Cycle 1.3.0
 
 A Minecraft Java 1.21.11 Overworld seasons mod based on the rules in [Off The Scale's Short](https://www.youtube.com/shorts/375YfC_kcas). The simulation uses vanilla blocks and particles. Use Java 21 with Fabric Loader 0.18.4 or NeoForge 21.11.48. No Fabric API required.
 
@@ -6,8 +6,8 @@ A Minecraft Java 1.21.11 Overworld seasons mod based on the rules in [Off The Sc
 
 | Loader | Dedicated server | Singleplayer or optional multiplayer visuals |
 | --- | --- | --- |
-| Fabric | [Server JAR](https://github.com/Stoppedwumm/cycles/raw/refs/heads/main/dist/Cycle-1.2.0-mc1.21.11-fabric-server.jar) | [Universal JAR](https://github.com/Stoppedwumm/cycles/raw/refs/heads/main/dist/Cycle-1.2.0-mc1.21.11-fabric.jar) |
-| NeoForge | [Server JAR](https://github.com/Stoppedwumm/cycles/raw/refs/heads/main/dist/Cycle-1.2.0-mc1.21.11-neoforge-server.jar) | [Universal JAR](https://github.com/Stoppedwumm/cycles/raw/refs/heads/main/dist/Cycle-1.2.0-mc1.21.11-neoforge.jar) |
+| Fabric | [Server JAR](https://github.com/Stoppedwumm/cycles/raw/refs/heads/main/dist/Cycle-1.3.0-mc1.21.11-fabric-server.jar) | [Universal JAR](https://github.com/Stoppedwumm/cycles/raw/refs/heads/main/dist/Cycle-1.3.0-mc1.21.11-fabric.jar) |
+| NeoForge | [Server JAR](https://github.com/Stoppedwumm/cycles/raw/refs/heads/main/dist/Cycle-1.3.0-mc1.21.11-neoforge-server.jar) | [Universal JAR](https://github.com/Stoppedwumm/cycles/raw/refs/heads/main/dist/Cycle-1.3.0-mc1.21.11-neoforge.jar) |
 
 ## Dedicated servers
 
@@ -16,9 +16,20 @@ A Minecraft Java 1.21.11 Overworld seasons mod based on the rules in [Off The Sc
 3. Restart the server. In the server console run `season enable`, then `season status`. In chat use `/season enable` as an operator. New worlds start disabled.
 4. Players can use `/season` to see the shared state. Try `season set winter` from the console, then `season set auto` to resume the calendar.
 
-Cycle uses vanilla blocks, particles, commands and scoreboard updates. There is no required client handshake or custom network channel. Players can leave Cycle off their clients if the rest of the server supports them. Optional universal client builds add seasonal grass and leaf tints. Other mods may impose their own join requirements.
+Cycle uses vanilla blocks, particles, commands and scoreboard updates. There is no required client handshake or custom network channel. Players can leave Cycle off their clients if the rest of the server supports them. Vanilla players can accept seasonal colors from the server. Optional universal client builds add finer changes with elevation and time. Other mods may impose their own join requirements.
 
 The Overworld calendar and configuration are shared and saved per world. Players see current conditions when joining the Overworld with the HUD enabled. Snow particles go to each player individually. Spectators do not drive terrain changes. Keep the `cycle_weather` team free for tint synchronization.
+
+## Vanilla seasonal colors
+
+Install the updated server JAR and enable Cycle. On a dedicated server, Cycle automatically offers the current season's optional pack to connected players and new arrivals. Leave the existing resource pack settings in `server.properties` alone. Set **Server Resource Packs** to **Enabled** in the client server entry, or accept the prompt. No client mod or separate web server is required.
+
+* Run `/season set fall`, wait for the resource reload, then try `/season set spring` in a plains biome with oak trees. Return to `/season set auto` afterward.
+* Run `/season resourcepack false` to remove Cycle's pack and stop offers. Use `/season resourcepack true` to resume. The master `/season config colors false` switch disables both the pack and client tints.
+* The four [pack ZIPs](packs/) use original RGB lookup tables for grass, foliage and dry foliage. Fall uses amber and rust, winter uses frosted gray-green, spring uses fresh green, and summer uses golden grass with deeper green leaves.
+* Minecraft downloads the current ZIP from a pinned GitHub revision and checks its SHA-1. Clients need access to `raw.githubusercontent.com`. Each ZIP is under 10 KiB. Players can decline and still play. If previously declined, enable server packs and reconnect.
+* A single pack ID replaces the previous season without removing other server packs. Expect a client resource reload when the season changes. Within-season steps do not trigger downloads. Packs apply across dimensions. Fixed colors such as spruce and birch, biome overrides and competing texture packs may differ. Vanilla colormaps cannot reproduce the mod's gradual altitude effect.
+* Developers can regenerate the tables with `python3 generate_packs.py`. If changing assets, publish the ZIPs first, then update the revision and hashes in `SeasonPacks.java`.
 
 ## Quick start
 
@@ -32,6 +43,7 @@ Run `/season enable` to start the automatic calendar in a new world. Run `/seaso
 | `/season days 7` | Set the length of each season in Minecraft days. |
 | `/season wind auto\|east\|south\|west\|north` | Rotate daily or choose the direction the wind blows toward. |
 | `/season blizzard on\|off\|auto` | Force or suppress winter blizzards, or follow thunder. |
+| `/season resourcepack true` | Toggle optional seasonal packs on dedicated servers. |
 | `/season hud false`, `/season damage false` | Shortcuts for the corresponding config keys. |
 | `/season config` | List effective options. |
 | `/season config rooflayers` | Read a value and its allowed range. |
@@ -47,7 +59,7 @@ Use `/season config <key> <true|false>` for switches. All switches default to tr
 
 | Keys | Effects |
 | --- | --- |
-| enabled, hud, colors, particles | Simulation, action bar, biome tints and seasonal particles |
+| enabled, hud, colors, resourcepack, particles | Simulation, action bar, biome tints, server pack offers and seasonal particles |
 | damage | Master switch for custom roof collapse and wildfire ignition only. Other world edits and cold damage still apply. |
 | litter, drifts | Falling litter and wind transport behind walls for litter and snow |
 | growthlock, snow, avalanche | Winter growth suppression, custom snow simulation and sliding |
@@ -86,4 +98,4 @@ The Short is a rendered animation. This implementation approximates its physics 
 
 Build from source with Python 3.10+, curl, Java 21 and internet access. Run `python3 build.py` from the extracted directory. The script downloads checksum-pinned game files and build tools into .build, compiles with ECJ, checks rules and verifies method targets and bytecode references. Output is in dist. Game assets, binaries and mappings are not redistributed. The source uses Mojang names. Fabric is remapped through official obfuscated names to intermediary. Keep the Fabric tick selector order in build.py aligned with ServerHooks.java.
 
-The build checks both dedicated JARs against the Minecraft server classes and tests the dedicated command dispatcher with guest and operator permissions. Loader startup checks stop at the EULA prompt. Live client joins, multiplayer synchronization, gameplay and compatibility with other mods remain untested.
+The build checks both dedicated JARs against the Minecraft server classes and tests the dedicated command dispatcher with guest and operator permissions. Pack tests read the ZIPs with Minecraft’s pack reader, check hashes and lookup tables, and exercise packet changes and removal. Loader startup checks stop at the EULA prompt. Live client joins, multiplayer synchronization, gameplay and compatibility with other mods remain untested.
