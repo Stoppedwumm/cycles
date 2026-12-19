@@ -1,0 +1,6 @@
+.build/
+.codex/
+__pycache__/
+*.log
+.idea/
+.DS_Store
