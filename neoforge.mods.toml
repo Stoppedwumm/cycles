@@ -1,0 +1,22 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+[[mods]]
+modId="cycle"
+version="1.1.0"
+displayName="Cycle"
+description='''Four simulated seasons in the Overworld.'''
+[[mixins]]
+config="cycle.mixins.json"
+[[dependencies.cycle]]
+modId="neoforge"
+type="required"
+versionRange="[21.11.48,21.12)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.cycle]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.11]"
+ordering="NONE"
+side="BOTH"
